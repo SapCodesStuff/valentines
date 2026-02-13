@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You 💖</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-pink: #ffb6c1;
+            --deep-red: #ff4d6d;
+            --cream: #fff0f3;
+            --text-color: #4a4a4a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--cream);
+            height: 100vh;
+            overflow: hidden;
+            color: var(--text-color);
+        }
+
+        /* Screen Management */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease-in-out;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        /* Background Effects */
+        .floating-hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            color: rgba(255, 77, 109, 0.4);
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Start Screen */
+        .title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: var(--deep-red);
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background-color: var(--deep-red);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 77, 109, 0.4);
+        }
+
+        /* Puzzle Screen */
+        .puzzle-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 90%;
+            width: 400px;
+        }
+
+        .word-scramble {
+            font-size: 2rem;
+            letter-spacing: 5px;
+            font-weight: bold;
+            color: var(--deep-red);
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            border: 2px solid var(--primary-pink);
+            border-radius: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            width: 80%;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--deep-red);
+        }
+
+        .reveal-text {
+            margin-top: 30px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--deep-red);
+            min-height: 40px;
+            letter-spacing: 2px;
+        }
+
+        /* Proposal Screen */
+        .proposal-container {
+            position: relative;
+            z-index: 20;
+        }
+
+        .buttons {
+            margin-top: 50px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #no-btn {
+            background-color: #ffb6c1;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* Success Screen */
+        .success-message {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            max-width: 80%;
+        }
+
+        /* Sticker Images */
+        .cat-sticker {
+            width: 180px;
+            /* Slightly larger */
+            height: auto;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.1));
+            transition: transform 0.3s ease;
+        }
+
+        .cat-sticker:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background Elements -->
+    <div class="floating-hearts" id="hearts-container"></div>
+
+    <!-- Screen 1: Start -->
+    <div id="start-screen" class="screen active">
+        <img src="assets/cat_start.png" alt="Cute Cat" class="cat-sticker">
+        <h1 class="title">I made something for you...</h1>
+        <p class="subtitle">A little game to show how much I care.</p>
+        <button class="btn" onclick="startGame()">Start</button>
+    </div>
+
+    <!-- Screen 2: Puzzle -->
+    <div id="puzzle-screen" class="screen">
+        <img src="assets/cat_happy.png" alt="Happy Cat" class="cat-sticker" style="width: 120px;">
+        <h2 style="color: var(--deep-red); margin-bottom: 10px;">Unscramble the words!</h2>
+        <div class="puzzle-container">
+            <p>Word <span id="current-word-num">1</span> of 5</p>
+            <div class="word-scramble" id="scrambled-word">Loading...</div>
+            <input type="text" id="user-input" placeholder="Type answer here..." autocomplete="off">
+            <button class="btn" onclick="checkAnswer()">Submit</button>
+            <p id="error-msg" style="color: red; height: 20px; margin-top: 10px; font-size: 0.9rem;"></p>
+        </div>
+
+        <div class="reveal-text" id="secret-message">
+            _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?
+        </div>
+    </div>
+
+    <!-- Screen 3: Proposal -->
+    <div id="proposal-screen" class="screen">
+        <img src="assets/cat_pleading.png" id="proposal-sticker" alt="Pleading Cat" class="cat-sticker">
+        <h1 class="title">Will You Be My Valentine?</h1>
+        <div class="buttons">
+            <button class="btn" onclick="acceptProposal()">YES! 💖</button>
+            <button class="btn" id="no-btn" onmouseover="moveNoButton()" onclick="moveNoButton()">No 🙈</button>
+        </div>
+    </div>
+
+    <!-- Screen 4: Success -->
+    <div id="success-screen" class="screen">
+        <img src="assets/cat_celebrate.png" alt="Celebrating Cat" class="cat-sticker">
+        <h1 class="title">I Knew It! 💖</h1>
+        <p class="success-message">
+            You just made me the happiest person alive.<br>
+            I can't wait to make more memories with you, my chidkokhli!
+        </p>
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const words = [
+            { word: "NIMKI", hint: "Your nickname" }, // Reveals: WILL
+            { word: "LOVE", hint: "A feeling" },   // Reveals: YOU
+            { word: "KISS", hint: "Action" },      // Reveals: BE
+            { word: "DATE", hint: "Event" },       // Reveals: MY
+            { word: "CUTE", hint: "Adjective" }    // Reveals: VALENTINE
+        ];
+
+        const finalMessageParts = [
+            "WILL", "YOU", "BE", "MY", "VALENTINE"
+        ];
+
+        let currentLevel = 0;
+
+        // --- Core Functions ---
+
+        function startGame() {
+            switchScreen('start-screen', 'puzzle-screen');
+            loadLevel();
+        }
+
+        function switchScreen(hideId, showId) {
+            document.getElementById(hideId).classList.remove('active');
+            setTimeout(() => {
+                document.getElementById(showId).classList.add('active');
+            }, 500); // Wait for fade out
+        }
+
+        function loadLevel() {
+            if (currentLevel >= words.length) {
+                // Game Over - Transition to Proposal
+                setTimeout(() => {
+                    switchScreen('puzzle-screen', 'proposal-screen');
+                }, 1000);
+                return;
+            }
+
+            const current = words[currentLevel];
+            document.getElementById('current-word-num').textContent = currentLevel + 1;
+            document.getElementById('scrambled-word').textContent = scramble(current.word);
+            document.getElementById('user-input').value = "";
+            document.getElementById('error-msg').textContent = "";
+            document.getElementById('user-input').focus();
+        }
+
+        function scramble(word) {
+            const arr = word.split('');
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            // Ensure it's not the same as original
+            if (arr.join('') === word) return scramble(word);
+            return arr.join('');
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('user-input').value.toUpperCase().trim();
+            const correct = words[currentLevel].word;
+
+            if (input === correct) {
+                // Success!
+                revealMessagePart(currentLevel);
+                currentLevel++;
+
+                // Visual feedback
+                const btn = document.querySelector('#puzzle-screen .btn');
+                const originalText = btn.textContent;
+                btn.textContent = "Correct! 💖";
+                btn.style.backgroundColor = "#4cc9f0";
+
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.backgroundColor = "";
+                    loadLevel();
+                }, 1000);
+            } else {
+                shakeInput();
+                document.getElementById('error-msg').textContent = "Try again!";
+            }
+        }
+
+        function revealMessagePart(index) {
+            const secretMsgEl = document.getElementById('secret-message');
+            // Currently it shows placeholders. We need to construct the revealed string.
+            // Start: _ _ _ _   _ _ _   _ _   _ _   _ _ _ _ _ _ _ _ _ ?
+
+            // Reconstruct the message based on progress
+            let display = "";
+            for (let i = 0; i < finalMessageParts.length; i++) {
+                if (i <= index) {
+                    display += finalMessageParts[i] + " ";
+                } else {
+                    // Add underscores for words not yet revealed
+                    display += finalMessageParts[i].replace(/./g, "_") + " ";
+                }
+            }
+            display += "?";
+            secretMsgEl.textContent = display;
+        }
+
+        function shakeInput() {
+            const input = document.getElementById('user-input');
+            input.style.transform = "translateX(10px)";
+            setTimeout(() => {
+                input.style.transform = "translateX(-10px)";
+                setTimeout(() => {
+                    input.style.transform = "translateX(0)";
+                }, 100);
+            }, 100);
+        }
+
+        // --- Proposal Logic ---
+        function moveNoButton() {
+            const btn = document.getElementById('no-btn');
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth - 40);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight - 40);
+
+            // Ensure it stays within viewport but somewhat erratic
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+
+            // Change text for fun
+            const texts = ["No?", "Ouch", "Cant catch me", "Click Yes!", "Too slow!", "Really?"];
+            btn.textContent = texts[Math.floor(Math.random() * texts.length)];
+        }
+
+        function acceptProposal() {
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff4d6d', '#ffb6c1', '#ffffff']
+            });
+
+            // Continuous confetti
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4d6d', '#ffb6c1']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4d6d', '#ffb6c1']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            switchScreen('proposal-screen', 'success-screen');
+        }
+
+        // --- Initialization ---
+        // Create floating hearts background
+        function createHearts() {
+            const container = document.getElementById('hearts-container');
+            const heartSymbols = ['❤️', '💖', '💕', '🌸'];
+
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+
+                heart.style.left = Math.random() * 100 + "vw";
+                heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+                heart.style.fontSize = (Math.random() * 20 + 10) + "px";
+
+                container.appendChild(heart);
+            }
+        }
+
+        window.onload = function () {
+            createHearts();
+
+            // Input Enter key support
+            document.getElementById('user-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+        };
+
+    </script>
+</body>
+
+</html>
